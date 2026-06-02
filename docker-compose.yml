@@ -1,0 +1,54 @@
+version: "3.9"
+
+services:
+  # ── MySQL Database ────────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: inventory_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: inventory_db
+      MYSQL_USER: inventory_user
+      MYSQL_PASSWORD: inventory_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── FastAPI Application ───────────────────────────────
+  app:
+    build: .
+    container_name: inventory_app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: mysql+aiomysql://inventory_user:inventory_pass@db:3306/inventory_db
+      SECRET_KEY: super-secret-key-change-in-production-please
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: 60
+      APP_NAME: AI Inventory Management System
+      DEBUG: "false"
+      ENVIRONMENT: production
+      FIRST_ADMIN_USERNAME: admin
+      FIRST_ADMIN_PASSWORD: admin123
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "
+        echo 'Waiting for DB to be ready...' &&
+        sleep 5 &&
+        alembic upgrade head &&
+        python -m scripts.seed_data &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000
+      "
+
+volumes:
+  mysql_data:

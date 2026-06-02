@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntelliStock | Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=3">
+    <!-- Using Tabler Icons as specified in the UI requirements -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <!-- Chart.js for beautiful dynamic graphs and analysis charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="login-container animate-scale" id="auth-container"
+            style="max-width: 480px; transition: max-width 0.3s ease;">
+            <!-- Sign In Form -->
+            <div id="signin-section">
+                <div class="login-logo">
+                    <i class="ti ti-brain"></i>
+                </div>
+                <div class="login-header">
+                    <h1>IntelliStock</h1>
+                </div>
+                <form id="login-form">
+                    <div class="input-group">
+                        <label for="username">Email or Username</label>
+                        <input type="text" id="username" required placeholder="Enter your username">
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required placeholder="Enter your password">
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        Sign In
+                    </button>
+                </form>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px;">
+                    <a href="#" id="go-to-forgot"
+                        style="font-size: 12px; color: var(--text-muted); text-decoration: none; transition: color 0.2s;"
+                        onmouseover="this.style.color='var(--primary)'"
+                        onmouseout="this.style.color='var(--text-muted)'"><i class="ti ti-lock"
+                            style="margin-right:4px;"></i>Forgot password?</a>
+                    <div>
+                        <span style="font-size: 13px; color: var(--text-muted);">No account? </span>
+                        <a href="#" id="go-to-signup"
+                            style="font-size: 13px; color: var(--primary); font-weight: 600; text-decoration: none;">Sign
+                            up</a>
+                    </div>
+                </div>
+                <div id="login-error" class="error-msg"></div>
+            </div>
+
+            <!-- Forgot Password Form -->
+            <div id="forgot-password-section" style="display: none;">
+                <div class="login-logo" style="background: var(--primary);">
+                    <i class="ti ti-lock-open"></i>
+                </div>
+                <div class="login-header">
+                    <h1>Reset Password</h1>
+                    <p>Verify your credentials and set a new password</p>
+                </div>
+                <form id="forgot-password-form">
+                    <!-- Step 1: Identity Verification -->
+                    <div id="forgot-step-1-fields" style="display: block;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <div class="input-group" style="margin: 0;">
+                                <label for="forgot-username">Username</label>
+                                <input type="text" id="forgot-username" required placeholder="Your username">
+                            </div>
+                            <div class="input-group" style="margin: 0;">
+                                <label for="forgot-email">Email Address</label>
+                                <input type="email" id="forgot-email" required placeholder="Your email">
+                            </div>
+                        </div>
+                        <button type="button" id="btn-verify-identity" class="btn-primary"
+                            style="margin-top: 20px; background: var(--primary);">
+                            <i class="ti ti-shield-check" style="font-size: 16px;"></i> Verify Identity
+                        </button>
+                    </div>
+
+                    <!-- Step 2: Set New Password (initially hidden) -->
+                    <div id="forgot-step-2-fields" class="animate-up"
+                        style="display: none; margin-top: 12px; border-top: 1px solid var(--border-default); padding-top: 16px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                            <div class="input-group" style="margin: 0;">
+                                <label for="forgot-new-password">New Password</label>
+                                <input type="password" id="forgot-new-password" placeholder="Min 6 characters"
+                                    minlength="6">
+                            </div>
+                            <div class="input-group" style="margin: 0;">
+                                <label for="forgot-confirm-password">Confirm Password</label>
+                                <input type="password" id="forgot-confirm-password" placeholder="Confirm password"
+                                    minlength="6">
+                            </div>
+                        </div>
+                        <button type="submit" id="btn-reset-password" class="btn-primary" style="margin-top: 20px;">
+                            <i class="ti ti-check" style="font-size: 16px;"></i> Reset Password
+                        </button>
+                    </div>
+                </form>
+                <div style="text-align: center; margin-top: 16px;">
+                    <a href="#" id="back-to-login"
+                        style="font-size: 13px; color: var(--primary); font-weight: 600; text-decoration: none;"><i
+                            class="ti ti-arrow-left" style="margin-right: 4px;"></i>Back to Sign In</a>
+                </div>
+                <div id="forgot-error" class="error-msg"></div>
+                <div id="forgot-success" class="error-msg"
+                    style="background: var(--success-bg); color: var(--success-text);"></div>
+            </div>
+
+            <!-- Sign Up Form -->
+            <div id="signup-section" style="display: none;">
+                <div class="login-logo">
+                    <i class="ti ti-user-plus"></i>
+                </div>
+                <div class="login-header">
+                    <h1>Create Account</h1>
+                    <p>Join IntelliStock system</p>
+                </div>
+                <form id="signup-form">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="input-group" style="margin: 0;">
+                            <label for="signup-fullname">Full Name</label>
+                            <input type="text" id="signup-fullname" required placeholder="Full Name">
+                        </div>
+                        <div class="input-group" style="margin: 0;">
+                            <label for="signup-email">Email Address</label>
+                            <input type="email" id="signup-email" required placeholder="Email Address">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
+                        <div class="input-group" style="margin: 0;">
+                            <label for="signup-username">Username</label>
+                            <input type="text" id="signup-username" required placeholder="Username">
+                        </div>
+                        <div class="input-group" style="margin: 0;">
+                            <label for="signup-industry">Industry Profile</label>
+                            <select id="signup-industry" required
+                                style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-input); font-family: inherit; font-size: 13px; background: var(--bg-card); color: var(--text-main);">
+                                <option value="">Select Industry</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-group" style="margin-top: 12px;">
+                        <label for="signup-role">Role</label>
+                        <select id="signup-role" required
+                            style="width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: var(--radius-input); font-family: inherit; font-size: 13px; background: var(--bg-card); color: var(--text-main);">
+                            <option value="store_clerk">Store Clerk (View + Sell)</option>
+                            <option value="warehouse_staff">Warehouse Staff (Move + Pack)</option>
+                            <option value="pharmacist">Pharmacist (Dispense only)</option>
+                            <option value="admin">Admin (Configure rules)</option>
+                        </select>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
+                        <div class="input-group" style="margin: 0;">
+                            <label for="signup-password">Password</label>
+                            <input type="password" id="signup-password" required placeholder="Password">
+                        </div>
+                        <div class="input-group" style="margin: 0;">
+                            <label for="signup-confirmpassword">Confirm Password</label>
+                            <input type="password" id="signup-confirmpassword" required placeholder="Confirm Password">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary" style="margin-top: 20px;">
+                        Sign Up
+                    </button>
+                </form>
+                <div style="text-align: center; margin-top: 16px;">
+                    <span style="font-size: 13px; color: var(--text-muted);">Already have an account? </span>
+                    <a href="#" id="go-to-signin"
+                        style="font-size: 13px; color: var(--primary); font-weight: 600; text-decoration: none;">Sign
+                        In</a>
+                </div>
+                <div id="signup-error" class="error-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Screen -->
+    <div id="main-screen" class="screen">
+
+        <!-- Topbar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="logo-box">
+                    <i class="ti ti-brain"></i>
+                </div>
+                <div class="brand-text">
+                    Intelli<span>Stock</span> <span class="version-badge">v1.0</span>
+                </div>
+            </div>
+            <div class="topbar-center">
+                <div class="search-bar">
+                    <i class="ti ti-search"></i>
+                    <input type="text" id="global-search-input" placeholder="Search SKU, name, or industry...">
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="industry-selector custom-dropdown-container">
+                    <div class="custom-dropdown-trigger" id="industry-dropdown-trigger">
+                        <span id="industry-dropdown-label">All</span>
+                        <i class="ti ti-chevron-down"></i>
+                    </div>
+                    <div class="custom-dropdown-menu" id="industry-dropdown-menu">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                <button id="refresh-btn" class="btn-icon" title="Refresh">
+                    <i class="ti ti-refresh"></i>
+                </button>
+                <button class="btn-icon notification-btn" title="Notifications">
+                    <i class="ti ti-bell"></i>
+                    <span class="notification-dot"></span>
+                </button>
+                <button class="btn-icon" id="btn-change-password-trigger" title="Change Password">
+                    <i class="ti ti-key"></i>
+                </button>
+                <div class="user-avatar" id="user-avatar-top">A</div>
+            </div>
+        </header>
+
+        <div class="app-body">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <a href="#" class="nav-item active" data-view="overview">
+                    <i class="ti ti-layout-dashboard"></i> <span>Overview</span>
+                </a>
+                <a href="#" class="nav-item" data-view="inventory">
+                    <i class="ti ti-packages"></i> <span>Inventory</span>
+                    <span class="sidebar-badge blue" id="sidebar-inventory-badge" style="display: none;">0</span>
+                </a>
+                <a href="#" class="nav-item" data-view="locations">
+                    <i class="ti ti-building-warehouse"></i> <span>Warehouse</span>
+                </a>
+                <a href="#" class="nav-item" data-view="transactions">
+                    <i class="ti ti-arrows-right-left"></i> <span>Transactions</span>
+                    <span class="sidebar-badge red" id="sidebar-transactions-badge" style="display: none;">0</span>
+                </a>
+
+                <a href="#" class="nav-item" data-view="ai-insights">
+                    <i class="ti ti-cpu"></i> <span>AI Insights</span>
+                </a>
+                <a href="#" class="nav-item" data-view="ai-forecasting">
+                    <i class="ti ti-trending-up"></i> <span>Forecasting</span>
+                </a>
+                <a href="#" class="nav-item" data-view="ai-anomalies">
+                    <i class="ti ti-alert-triangle"></i> <span>Anomalies</span>
+                </a>
+
+                <a href="#" class="nav-item" data-view="industries-config">
+                    <i class="ti ti-building-factory-2"></i> <span>Industries</span>
+                </a>
+                <a href="#" class="nav-item" data-view="users">
+                    <i class="ti ti-users"></i> <span>Users</span>
+                </a>
+                <a href="#" class="nav-item" data-view="audit-log">
+                    <i class="ti ti-history"></i> <span>Audit Log</span>
+                </a>
+
+                <div class="sidebar-footer">
+                    <div class="sidebar-user">
+                        <div class="user-avatar" id="user-avatar-bottom">A</div>
+                        <div class="details">
+                            <span class="name" id="display-username">Admin</span>
+                            <span class="role" id="display-role">Administrator</span>
+                        </div>
+                    </div>
+                    <button id="logout-btn" class="logout-btn" title="Logout">
+                        <i class="ti ti-logout"></i>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content">
+                <!-- Overview View -->
+                <section id="view-overview" class="view active">
+                    <div class="view-header" style="flex-direction: column; align-items: flex-start; margin-bottom: 20px;">
+                        <h1>Dashboard Overview</h1>
+                        <div style="display: flex; align-items: center; gap: 12px; margin-top: 4px;">
+                            <span id="last-updated-text" style="font-size: 12px; color: #9499B0;">Last updated: just now</span>
+                            <span style="font-size: 12px; color: #9499B0; display: flex; align-items: center; gap: 6px;">
+                                <input type="checkbox" id="auto-refresh-toggle" style="cursor: pointer; width: 14px; height: 14px;">
+                                <label for="auto-refresh-toggle" style="cursor: pointer; user-select: none;">Real-time Sync (5s)</label>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card animate-up">
+                            <div class="stat-icon blue"><i class="ti ti-package"></i></div>
+                            <div class="stat-data">
+                                <h3>Total Items</h3>
+                                <p id="stat-total-items">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card animate-up" style="animation-delay: 0.1s;">
+                            <div class="stat-icon red"><i class="ti ti-alert-circle"></i></div>
+                            <div class="stat-data">
+                                <h3>Low Stock</h3>
+                                <p id="stat-low-stock">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card animate-up" id="expiry-risk-stat-card" style="animation-delay: 0.2s; cursor: pointer; transition: border-color 0.2s;" title="View expiry details">
+                            <div class="stat-icon amber"><i class="ti ti-clock"></i></div>
+                            <div class="stat-data">
+                                <h3>Expiry Risk</h3>
+                                <p id="stat-expiry-risk">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card animate-up" id="out-of-stock-stat-card" style="animation-delay: 0.3s; cursor: pointer;" title="View Out of Stock Items">
+                            <div class="stat-icon rose" style="background: rgba(225, 29, 72, 0.1); color: #E11D48;"><i class="ti ti-package-off"></i></div>
+                            <div class="stat-data">
+                                <h3>Out of Stock</h3>
+                                <p id="stat-out-of-stock">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ROW 2: Industry breakdown pills -->
+                    <div id="industry-breakdown-bar" style="margin-top: 20px; margin-bottom: 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; background: transparent; padding: 0;">
+                        <div id="industry-pills-container" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                            <!-- Populated by JS -->
+                        </div>
+                        <div id="industry-total-note" class="label-meta" style="font-size: 12px; color: var(--text-muted);">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- ROW 3: Expiry Risk detail list -->
+                    <div id="expiry-risk-banner-card" class="card animate-up" style="display: none; margin-bottom: 20px; border: 1px solid #F59E0B; background: #fff; border-radius: 10px; overflow: hidden;">
+                        <div class="card-header" style="background: #FEF3C7; padding: 12px 16px; border-bottom: 1.5px solid #F59E0B; display: flex; justify-content: space-between; align-items: center; border-radius: 0;">
+                            <h2 id="expiry-banner-title" style="color: #92400E; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; margin: 0;">
+                                <i class="ti ti-alert-triangle"></i> Expiry Risk — 0 items need attention
+                            </h2>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <a href="#" onclick="switchView('ai-insights'); return false;" style="font-size: 12px; color: #92400E; font-weight: 600; text-decoration: none;">View all expiry risks &rarr;</a>
+                                <button onclick="dismissExpiryBanner()" style="background: none; border: none; color: #92400E; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0;">&times;</button>
+                            </div>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table id="expiry-risk-table" style="width: 100%;">
+                                <thead>
+                                    <tr style="background: #FFFDF5;">
+                                        <th style="color: #92400E;">Item</th>
+                                        <th style="color: #92400E;">SKU</th>
+                                        <th style="color: #92400E;">Days Left</th>
+                                        <th style="color: #92400E;">Risk</th>
+                                        <th style="color: #92400E;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ROW 4: Removed transaction activity and stock by warehouse -->
+
+                    <div class="dashboard-grid">
+                        <!-- Inventory Table Card -->
+                        <div class="card animate-up" style="animation-delay: 0.4s;">
+                             <div class="card-header" style="flex-wrap: wrap; gap: 8px;">
+                                 <div style="display: flex; align-items: center; gap: 10px;">
+                                     <h2>Inventory Health</h2>
+                                     <span id="mini-table-filter-status" style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 12px; background: var(--primary-light); color: var(--primary); display: none; align-items: center; gap: 4px;">
+                                         Showing: Retail (3 items)
+                                         <button id="mini-table-filter-clear" style="border: none; background: none; color: var(--primary); font-size: 12px; cursor: pointer; padding: 0 2px; line-height: 1;">&times;</button>
+                                     </span>
+                                 </div>
+                                 <button class="btn-text" onclick="switchView('inventory')">View Full List</button>
+                             </div>
+                            <div style="overflow-x: auto;">
+                                <table id="inventory-table-mini">
+                                    <thead>
+                                        <tr>
+                                            <th>Item</th>
+                                            <th>Category</th>
+                                            <th>Stock</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Right Column (AI Panel & Alerts) -->
+                        <div class="right-col animate-up" style="animation-delay: 0.5s;">
+                            <!-- AI Insight Panel -->
+                            <div class="ai-panel">
+                                <div class="ai-panel-header">
+                                    <div class="icon"><i class="ti ti-brain"></i></div>
+                                    <h3>AI Recommendation</h3>
+                                </div>
+                                <div class="ai-panel-body" id="ai-overview-insight">
+                                    Calculating optimal inventory levels across <strong>3 active locations</strong>.
+                                    Forecast predicts a 15% spike in demand next week.
+                                </div>
+                                <div class="ai-actions">
+                                    <button class="btn-outline" onclick="switchView('ai-insights')">View
+                                        forecast</button>
+                                    <button class="btn-outline" onclick="switchView('transactions')">Reorder
+                                        now</button>
+                                </div>
+                            </div>
+
+                            <!-- Critical Alerts Card -->
+                            <div class="alerts-card">
+                                <div class="card-header">
+                                    <h2>Critical Alerts</h2>
+                                </div>
+                                <div class="alerts-list" id="alerts-list">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ROW 6: Removed recent transactions feed and pending approvals -->
+                </section>
+
+                <!-- Inventory View -->
+                <section id="view-inventory" class="view">
+                    <div class="view-header">
+                        <div>
+                            <h1>Inventory Management</h1>
+                        </div>
+                        <button class="btn-primary" id="add-item-btn" onclick="showAddItemModal()"
+                            style="width: auto; padding: 10px 16px;"><i class="ti ti-plus"></i> Add Item</button>
+                    </div>
+
+
+                    <div class="card">
+                        <div style="overflow-x: auto;">
+                            <table id="inventory-table-full">
+                                <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th>Category</th>
+                                        <th>Stock</th>
+                                        <th>Industry</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Item Detail View -->
+                <section id="view-item-detail" class="view">
+                    <div class="view-header">
+                        <div>
+                            <h1 id="detail-name-header">Item Details</h1>
+                            <p id="detail-sku-header">SKU: ---</p>
+                        </div>
+                        <button class="btn-text" onclick="switchView('inventory')"><i class="ti ti-arrow-left"></i> Back
+                            to Inventory</button>
+                    </div>
+                    <div id="item-detail-content">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- Locations View -->
+                <section id="view-locations" class="view">
+                    <div class="view-header">
+                        <div>
+                            <h1>Warehouse</h1>
+                        </div>
+                        <button class="btn-primary" onclick="showAddLocationModal()"
+                            style="width: auto; padding: 10px 16px;"><i class="ti ti-plus"></i> Add Warehouse</button>
+                    </div>
+                    <div class="grid-cards" id="locations-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- Transactions View -->
+                <section id="view-transactions" class="view">
+                    <div class="view-header">
+                        <div>
+                            <h1>Transactions</h1>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div style="overflow-x: auto;">
+                            <table id="transactions-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Item</th>
+                                        <th>Type</th>
+                                        <th>Change</th>
+                                        <th>Status</th>
+                                        <th>User</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AI Insights View -->
+                <section id="view-ai-insights" class="view">
+                    <div class="view-header">
+                        <div>
+                            <h1>AI Inventory & Industry Analysis</h1>
+                            <p class="subtitle" style="margin-top: 4px; color: var(--text-muted);">Real-time inventory
+                                analysis and recommendations by industry profile.</p>
+                        </div>
+                    </div>
+
+                    <div id="ai-insights-header-card" class="grid-cards" style="margin-bottom: 24px;">
+                        <!-- Industry overall metrics loaded dynamically -->
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;"
+                        class="responsive-grid">
+                        <div class="card" style="padding: 24px; display: flex; flex-direction: column;">
+                            <div class="card-header" style="margin-bottom: 16px; padding: 0; border: none;">
+                                <h2
+                                    style="font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                                    <i class="ti ti-report-analytics"
+                                        style="color: var(--primary); font-size: 20px;"></i> Industry Analysis & Summary
+                                </h2>
+                            </div>
+                            <div id="ai-insights-analysis-text"
+                                style="flex: 1; font-size: 13px; line-height: 1.6; color: var(--text-secondary);">
+                                <!-- Dynamically loaded analysis based on profile metrics -->
+                            </div>
+                        </div>
+                        <div class="card"
+                            style="padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <div class="card-header"
+                                style="margin-bottom: 16px; padding: 0; border: none; align-self: flex-start; width: 100%;">
+                                <h2
+                                    style="font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                                    <i class="ti ti-chart-pie-2" style="color: var(--primary); font-size: 20px;"></i>
+                                    Stock Distribution
+                                </h2>
+                            </div>
+                            <div
+                                style="width: 100%; max-width: 260px; height: 200px; position: relative; margin: 0 auto; display: flex; align-items: center; justify-content: center;">
+                                <canvas id="ai-insights-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="view-header" style="margin-bottom: 16px;">
+                        <div>
+                            <h1
+                                style="font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                                <i class="ti ti-bulb" style="color: var(--primary); font-size: 20px;"></i> Specific Item
+                                Recommendations
+                            </h1>
+                        </div>
+                    </div>
+                    <div id="ai-dashboard-container" class="grid-cards">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- AI Forecasting View -->
+                <section id="view-ai-forecasting" class="view">
+                    <div class="view-header">
+                        <div>
+                            <h1>AI Demand Forecasting & Projections</h1>
+                            <p class="subtitle" style="margin-top: 4px; color: var(--text-muted);">Future stock demand
+                                models and inventory projection schedules.</p>
+                        </div>
+                    </div>
+
+                    <div id="ai-forecasting-header-card" class="grid-cards" style="margin-bottom: 24px;">
+                        <!-- Dynamically loaded forecasting highlights -->
+                    </div>
+
+                    <div class="card" style="padding: 24px; margin-bottom: 24px;">
+                        <div class="card-header" style="margin-bottom: 16px; padding: 0; border: none;">
+                            <h2
+                                style="font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                                <i class="ti ti-chart-arrows" style="color: var(--primary); font-size: 20px;"></i>
+                                Demand Curve & Stock Levels (7-Day Projection)
+                            </h2>
+                        </div>
+                        <div style="width: 100%; height: 300px; position: relative;">
+                            <canvas id="ai-forecasting-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="view-header" style="margin-bottom: 16px;">
+                        <div>
+                            <h1
+                                style="font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                                <i class="ti ti-checklist" style="color: var(--primary); font-size: 20px;"></i>
+                                Actionable Replenishment Suggestions
+                            </h1>
+                        </div>
+                    </div>
+                    <div id="ai-forecasting-container" class="grid-cards">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- AI Anomalies View -->
+                <section id="view-ai-anomalies" class="view">
+                    <div class="view-header">
+                        <div>
+                            <h1>AI Anomaly & Fraud Detection</h1>
+                            <p class="subtitle" style="margin-top: 4px; color: var(--text-muted);">Real-time IsolationForest anomaly engine tracking manual adjustments and stock levels.</p>
+                        </div>
+                    </div>
+
+                    <!-- Stat Cards -->
+                    <div class="grid-cards" style="margin-bottom: 24px;">
+                        <div class="stat-card">
+                            <div class="stat-icon red"><i class="ti ti-alert-triangle"></i></div>
+                            <div class="stat-data">
+                                <h3>TOTAL DETECTED</h3>
+                                <p id="anomaly-stat-total">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon amber"><i class="ti ti-activity"></i></div>
+                            <div class="stat-data">
+                                <h3>UNRESOLVED ISSUES</h3>
+                                <p id="anomaly-stat-unresolved">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon green"><i class="ti ti-shield-check"></i></div>
+                            <div class="stat-data">
+                                <h3>RESOLVED CASES</h3>
+                                <p id="anomaly-stat-resolved">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div id="ai-anomalies-container" style="display: flex; flex-direction: column; gap: 20px; width: 100%;">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- Industries Config View -->
+                <section id="view-industries-config" class="view">
+                    <div class="view-header">
+                        <div>
+                            <h1>Industries Configuration</h1>
+                        </div>
+                        <button class="btn-primary" onclick="showAddIndustryModal()"
+                            style="width: auto; padding: 10px 16px;"><i class="ti ti-plus"></i> Add Industry</button>
+                    </div>
+
+                    <div class="grid-cards" id="industries-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- Users View -->
+                <section id="view-users" class="view">
+                    <div class="view-header">
+                        <div>
+                            <h1>User Management</h1>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div style="overflow-x: auto;">
+                            <table id="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Role</th>
+                                        <th>Industry</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Audit Log View -->
+                <section id="view-audit-log" class="view">
+                    <div class="view-header">
+                        <div>
+                            <h1>System Audit Trail</h1>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div style="overflow-x: auto;">
+                            <table id="audit-log-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>User</th>
+                                        <th>Method</th>
+                                        <th>Endpoint</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal for Item Details/Forms -->
+    <div id="modal-container" class="modal-overlay">
+        <div class="modal animate-scale">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <script src="/static/app.js?v=18"></script>
+</body>
+
+</html>
